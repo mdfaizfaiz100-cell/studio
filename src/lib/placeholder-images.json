@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "provider-1",
+      "description": "Portrait of a female doctor.",
+      "imageUrl": "https://picsum.photos/seed/doc1/100/100",
+      "imageHint": "doctor portrait"
+    },
+    {
+      "id": "provider-2",
+      "description": "Portrait of a male doctor.",
+      "imageUrl": "https://picsum.photos/seed/doc2/100/100",
+      "imageHint": "doctor portrait"
+    },
+    {
+      "id": "provider-3",
+      "description": "Portrait of a doctor smiling.",
+      "imageUrl": "https://picsum.photos/seed/doc3/100/100",
+      "imageHint": "doctor portrait"
+    },
+    {
+      "id": "provider-4",
+      "description": "Portrait of a healthcare professional.",
+      "imageUrl": "https://picsum.photos/seed/doc4/100/100",
+      "imageHint": "healthcare professional"
+    },
+    {
+      "id": "user-avatar",
+      "description": "Placeholder for a user's avatar.",
+      "imageUrl": "https://picsum.photos/seed/user1/200/200",
+      "imageHint": "person portrait"
+    }
+  ]
 }
