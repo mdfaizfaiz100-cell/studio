@@ -18,7 +18,7 @@ export default function VoiceAssistant() {
       const recognition = new webkitSpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.lang = 'en-US';
+      recognition.lang = 'pa-IN';
 
       recognition.onstart = () => {
         setIsListening(true);

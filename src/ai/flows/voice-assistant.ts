@@ -30,7 +30,7 @@ const assistantPrompt = ai.definePrompt({
   name: 'voiceAssistantPrompt',
   input: { schema: VoiceAssistantInputSchema },
   output: { schema: z.object({ response: z.string() }) },
-  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely.
+  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely in Punjabi.
 
 User command: {{{command}}}`,
 });
@@ -70,7 +70,7 @@ const voiceAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await assistantPrompt(input);
-    const responseText = output?.response || "I'm sorry, I couldn't understand that.";
+    const responseText = output?.response || "ਮਾਫ ਕਰਨਾ, ਮੈਂ ਸਮਝ ਨਹੀਂ ਸਕਿਆ।";
 
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
