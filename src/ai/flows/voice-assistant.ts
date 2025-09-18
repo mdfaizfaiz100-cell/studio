@@ -19,7 +19,8 @@ const VoiceAssistantInputSchema = z.object({
 export type VoiceAssistantInput = z.infer<typeof VoiceAssistantInputSchema>;
 
 const VoiceAssistantOutputSchema = z.object({
-  responseText: z.string().describe('The text response to the user command.'),
+  responseText: z.string().describe('The text response to the user command in Punjabi.'),
+  responseTextEnglish: z.string().describe('The text response to the user command in English.'),
   audioDataUri: z
     .string()
     .describe('The spoken response as a data URI.'),
@@ -29,8 +30,8 @@ export type VoiceAssistantOutput = z.infer<typeof VoiceAssistantOutputSchema>;
 const assistantPrompt = ai.definePrompt({
   name: 'voiceAssistantPrompt',
   input: { schema: VoiceAssistantInputSchema },
-  output: { schema: z.object({ response: z.string() }) },
-  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely in Punjabi.
+  output: { schema: z.object({ response: z.string(), translation: z.string() }) },
+  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a Punjabi translation for the English response.
 
 User command: {{{command}}}`,
 });
@@ -70,7 +71,8 @@ const voiceAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await assistantPrompt(input);
-    const responseText = output?.response || "ਮਾਫ ਕਰਨਾ, ਮੈਂ ਸਮਝ ਨਹੀਂ ਸਕਿਆ।";
+    const responseText = output?.translation || "ਮਾਫ ਕਰਨਾ, ਮੈਂ ਸਮਝ ਨਹੀਂ ਸਕਿਆ।";
+    const responseTextEnglish = output?.response || "Sorry, I couldn't understand.";
 
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
@@ -78,11 +80,11 @@ const voiceAssistantFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            prebuiltVoiceConfig: { voiceName: 'en-US-Standard-C' },
           },
         },
       },
-      prompt: responseText,
+      prompt: responseTextEnglish,
     });
     
     if (!media) {
@@ -98,6 +100,7 @@ const voiceAssistantFlow = ai.defineFlow(
 
     return {
       responseText,
+      responseTextEnglish,
       audioDataUri: `data:audio/wav;base64,${wavBase64}`,
     };
   }
