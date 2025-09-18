@@ -2,6 +2,7 @@ import SidebarNav from './sidebar-nav';
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent } from '@/components/ui/sidebar';
 import { HeartPulse } from 'lucide-react';
 import Link from 'next/link';
+import VoiceAssistant from '@/components/voice-assistant';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -26,6 +27,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 md:p-6 lg:p-8">
           {children}
         </main>
+        <VoiceAssistant />
       </SidebarInset>
     </SidebarProvider>
   );
