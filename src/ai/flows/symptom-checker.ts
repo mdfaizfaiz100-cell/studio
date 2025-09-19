@@ -123,6 +123,11 @@ const symptomCheckerFlow = ai.defineFlow(
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'en-US-Standard-C' },
+          },
+        },
       },
       prompt: spokenResponse,
     });
