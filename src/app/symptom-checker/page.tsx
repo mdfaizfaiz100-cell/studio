@@ -29,7 +29,6 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 
-type Language = 'hi-IN' | 'pa-IN';
 type ConversationState = 'idle' | 'greeting' | 'askingAge' | 'confirmingAge' | 'askingBloodGroup' | 'confirmingBloodGroup' | 'askingSymptoms' | 'confirmingSymptoms' | 'analyzing' | 'showingResults' | 'error';
 type TranscriptItem = {
     actor: 'user' | 'bot';
@@ -43,7 +42,6 @@ export default function SymptomCheckerPage() {
   const [isListening, setIsListening] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isClient, setIsClient] = useState(false);
-  const selectedLang: Language = 'hi-IN';
   
   const [conversationState, setConversationState] = useState<ConversationState>('idle');
   const [transcript, setTranscript] = useState<TranscriptItem[]>([]);
@@ -165,7 +163,7 @@ export default function SymptomCheckerPage() {
             addTranscript('bot', analyzingText);
             setIsLoading(true);
             try {
-                const response = await symptomChecker({...userData, language: selectedLang});
+                const response = await symptomChecker(userData);
                 setResult(response);
                 if (audioRef.current && response.audioDataUri) {
                     audioRef.current.src = response.audioDataUri;
@@ -191,7 +189,7 @@ export default function SymptomCheckerPage() {
 
     processConversation();
 
-  }, [conversationState, isClient, userData, selectedLang]);
+  }, [conversationState, isClient, userData]);
 
   // Handle speech recognition results
   useEffect(() => {
