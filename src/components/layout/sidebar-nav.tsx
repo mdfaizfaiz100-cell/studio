@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
-import { Stethoscope, Users, Calendar, Bell, LayoutDashboard, FileText } from 'lucide-react';
+import { Stethoscope, Users, Calendar, Bell, LayoutDashboard, FileText, LogIn } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: <LayoutDashboard /> },
@@ -12,6 +12,7 @@ const navItems = [
   { href: '/appointments', label: 'Appointments', icon: <Calendar /> },
   { href: '/health-records', label: 'Health Records', icon: <FileText /> },
   { href: '/reminders', label: 'Reminders', icon: <Bell /> },
+  { href: '/login', label: 'Login', icon: <LogIn /> },
 ];
 
 export default function SidebarNav() {
