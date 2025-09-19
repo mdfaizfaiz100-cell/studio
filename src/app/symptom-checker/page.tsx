@@ -166,7 +166,6 @@ export default function SymptomCheckerPage() {
         case 'analyzing':
             const analyzingText = `Thank you. Analyzing your symptoms now. Please wait a moment.`;
             addTranscript('bot', analyzingText);
-            speak(analyzingText);
             setIsLoading(true);
             try {
                 const response = await symptomChecker({...userData, language: selectedLang});
@@ -447,3 +446,5 @@ export default function SymptomCheckerPage() {
     </div>
   );
 }
+
+    

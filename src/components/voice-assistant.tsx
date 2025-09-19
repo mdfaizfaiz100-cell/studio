@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -113,14 +114,14 @@ export default function VoiceAssistant() {
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
-       <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-2 rounded-full bg-background p-2 shadow-lg border">
+       <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-4 rounded-full bg-background p-2 shadow-lg border">
         <div className="flex items-center space-x-2">
-            <RadioGroupItem value="hi-IN" id="hi-IN" />
-            <Label htmlFor="hi-IN">Hindi</Label>
+            <RadioGroupItem value="hi-IN" id="hi-IN-va" />
+            <Label htmlFor="hi-IN-va">Hindi</Label>
         </div>
         <div className="flex items-center space-x-2">
-            <RadioGroupItem value="pa-IN" id="pa-IN" />
-            <Label htmlFor="pa-IN">Punjabi</Label>
+            <RadioGroupItem value="pa-IN" id="pa-IN-va" />
+            <Label htmlFor="pa-IN-va">Punjabi</Label>
         </div>
       </RadioGroup>
       <Button
@@ -138,3 +139,5 @@ export default function VoiceAssistant() {
     </div>
   );
 }
+
+    
