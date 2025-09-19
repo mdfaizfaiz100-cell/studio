@@ -94,11 +94,11 @@ export default function SymptomCheckerPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 font-headline">
                     <Lightbulb className="text-yellow-500" />
-                    Possible Conditions
+                    Symptoms of Possible Diseases
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="whitespace-pre-wrap">{result.possibleConditions}</p>
+                  <p className="whitespace-pre-wrap">{result.symptomsOfDiseases}</p>
                 </CardContent>
               </Card>
 
