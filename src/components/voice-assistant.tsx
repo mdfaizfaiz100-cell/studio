@@ -16,10 +16,12 @@ export default function VoiceAssistant() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedLang, setSelectedLang] = useState<Language>('hi-IN');
+  const [mounted, setMounted] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    setMounted(true);
     if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
       const recognition = new webkitSpeechRecognition();
       recognition.continuous = false;
@@ -104,6 +106,10 @@ export default function VoiceAssistant() {
     }
     return <Mic />;
   };
+
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">

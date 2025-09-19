@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 
 export function ThemeSwitcher() {
   const [theme, setTheme] = React.useState('light');
+  const [mounted, setMounted] = React.useState(false);
+
 
   React.useEffect(() => {
+    setMounted(true);
     const localTheme = localStorage.getItem("theme");
     if (localTheme) {
       setTheme(localTheme);
@@ -22,6 +25,10 @@ export function ThemeSwitcher() {
     localStorage.setItem("theme", newTheme);
     document.documentElement.classList.toggle("dark", newTheme === "dark");
   };
+
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme}>
