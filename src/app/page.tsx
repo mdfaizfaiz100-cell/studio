@@ -40,7 +40,7 @@ export default function Home() {
     <div className="flex flex-col gap-8">
       <header>
         <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl font-headline">
-          Welcome to TeleHealth Connect
+          Welcome to Telemedican
         </h1>
         <p className="mt-2 text-lg text-muted-foreground">
           Your trusted partner in virtual healthcare.

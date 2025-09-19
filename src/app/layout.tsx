@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import AppShell from '@/components/layout/app-shell';
 
 export const metadata: Metadata = {
-  title: 'TeleHealth Connect',
+  title: 'Telemedican',
   description: 'Your trusted partner in virtual healthcare.',
 };
 

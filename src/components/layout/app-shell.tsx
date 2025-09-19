@@ -12,7 +12,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarHeader>
           <Link href="/" className="flex items-center gap-2 px-2">
             <HeartPulse className="w-8 h-8 text-primary" />
-            <h1 className="text-xl font-bold font-headline">TeleHealth</h1>
+            <h1 className="text-xl font-bold font-headline">Telemedican</h1>
           </Link>
         </SidebarHeader>
         <SidebarContent>
