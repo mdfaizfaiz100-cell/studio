@@ -9,7 +9,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import wav from 'wav';
 import { googleAI } from '@genkit-ai/googleai';
 
@@ -19,7 +19,7 @@ const VoiceAssistantInputSchema = z.object({
 export type VoiceAssistantInput = z.infer<typeof VoiceAssistantInputSchema>;
 
 const VoiceAssistantOutputSchema = z.object({
-  responseText: z.string().describe('The text response to the user command in Punjabi.'),
+  responseText: z.string().describe('The text response to the user command in Hindi.'),
   responseTextEnglish: z.string().describe('The text response to the user command in English.'),
   audioDataUri: z
     .string()
@@ -31,7 +31,7 @@ const assistantPrompt = ai.definePrompt({
   name: 'voiceAssistantPrompt',
   input: { schema: VoiceAssistantInputSchema },
   output: { schema: z.object({ response: z.string(), translation: z.string() }) },
-  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a Punjabi translation for the English response.
+  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a Hindi translation for the English response.
 
 User command: {{{command}}}`,
 });
@@ -71,7 +71,7 @@ const voiceAssistantFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await assistantPrompt(input);
-    const responseText = output?.translation || "ਮਾਫ ਕਰਨਾ, ਮੈਂ ਸਮਝ ਨਹੀਂ ਸਕਿਆ।";
+    const responseText = output?.translation || "माफ़ कीजिये, मैं समझ नहीं पाया।";
     const responseTextEnglish = output?.response || "Sorry, I couldn't understand.";
 
     const { media } = await ai.generate({
@@ -80,11 +80,11 @@ const voiceAssistantFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'en-US-Standard-C' },
+            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
           },
         },
       },
-      prompt: responseTextEnglish,
+      prompt: responseText,
     });
     
     if (!media) {
