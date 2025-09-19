@@ -1,8 +1,9 @@
 import SidebarNav from './sidebar-nav';
-import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarHeader, SidebarContent, SidebarFooter } from '@/components/ui/sidebar';
 import { HeartPulse } from 'lucide-react';
 import Link from 'next/link';
 import VoiceAssistant from '@/components/voice-assistant';
+import { ThemeSwitcher } from '@/components/layout/theme-switcher';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -17,6 +18,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarContent>
             <SidebarNav />
         </SidebarContent>
+        <SidebarFooter>
+            <ThemeSwitcher />
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-10 flex items-center h-14 px-4 bg-background/80 backdrop-blur-sm border-b md:h-16 md:px-6">
