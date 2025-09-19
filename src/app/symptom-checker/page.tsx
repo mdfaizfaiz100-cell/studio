@@ -264,7 +264,7 @@ export default function SymptomCheckerPage() {
             </Alert>
           )}
 
-          {result && stage === 'showingResults' && (
+          {result && (
             <div className="mt-8 space-y-6">
                <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
