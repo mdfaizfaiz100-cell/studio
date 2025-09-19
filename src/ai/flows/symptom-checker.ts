@@ -123,7 +123,7 @@ const symptomCheckerFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'en-US-Standard-F' },
+            prebuiltVoiceConfig: { voiceName: 'algenib' },
           },
         },
       },
