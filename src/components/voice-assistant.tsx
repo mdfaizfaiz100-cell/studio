@@ -4,12 +4,18 @@ import { useState, useRef, useEffect } from 'react';
 import { Mic, Loader2, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { voiceAssistant } from '@/ai/flows/voice-assistant';
+import { voiceAssistant, VoiceAssistantInput } from '@/ai/flows/voice-assistant';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Label } from "@/components/ui/label"
+
+
+type Language = 'hi-IN' | 'pa-IN';
 
 export default function VoiceAssistant() {
   const [isListening, setIsListening] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedLang, setSelectedLang] = useState<Language>('hi-IN');
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -18,7 +24,7 @@ export default function VoiceAssistant() {
       const recognition = new webkitSpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.lang = 'hi-IN';
+      recognition.lang = selectedLang;
 
       recognition.onstart = () => {
         setIsListening(true);
@@ -54,10 +60,17 @@ export default function VoiceAssistant() {
     };
   }, []);
 
+  useEffect(() => {
+    if (recognitionRef.current) {
+      recognitionRef.current.lang = selectedLang;
+    }
+  }, [selectedLang]);
+
+
   const handleCommand = async (command: string) => {
     setIsProcessing(true);
     try {
-      const { audioDataUri } = await voiceAssistant({ command });
+      const { audioDataUri } = await voiceAssistant({ command, language: selectedLang });
       if (audioRef.current) {
         audioRef.current.src = audioDataUri;
         audioRef.current.play();
@@ -93,7 +106,17 @@ export default function VoiceAssistant() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-4">
+       <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-2 rounded-full bg-background p-2 shadow-lg border">
+        <div className="flex items-center space-x-2">
+            <RadioGroupItem value="hi-IN" id="hi-IN" />
+            <Label htmlFor="hi-IN">Hindi</Label>
+        </div>
+        <div className="flex items-center space-x-2">
+            <RadioGroupItem value="pa-IN" id="pa-IN" />
+            <Label htmlFor="pa-IN">Punjabi</Label>
+        </div>
+      </RadioGroup>
       <Button
         size="lg"
         className={cn(

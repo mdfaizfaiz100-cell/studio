@@ -15,11 +15,12 @@ import { googleAI } from '@genkit-ai/googleai';
 
 const VoiceAssistantInputSchema = z.object({
   command: z.string().describe('The user command as text.'),
+  language: z.enum(['hi-IN', 'pa-IN']).describe('The language for the response.'),
 });
 export type VoiceAssistantInput = z.infer<typeof VoiceAssistantInputSchema>;
 
 const VoiceAssistantOutputSchema = z.object({
-  responseText: z.string().describe('The text response to the user command in Hindi.'),
+  responseText: z.string().describe('The text response to the user command in the selected language.'),
   responseTextEnglish: z.string().describe('The text response to the user command in English.'),
   audioDataUri: z
     .string()
@@ -29,9 +30,9 @@ export type VoiceAssistantOutput = z.infer<typeof VoiceAssistantOutputSchema>;
 
 const assistantPrompt = ai.definePrompt({
   name: 'voiceAssistantPrompt',
-  input: { schema: VoiceAssistantInputSchema },
+  input: { schema: z.object({ command: z.string(), language: z.string() }) },
   output: { schema: z.object({ response: z.string(), translation: z.string() }) },
-  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a Hindi translation for the English response.
+  prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a translation for the English response in the language with code: {{{language}}}.
 
 User command: {{{command}}}`,
 });
@@ -80,7 +81,7 @@ const voiceAssistantFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
+            prebuiltVoiceConfig: { voiceName: input.language === 'hi-IN' ? 'hi-IN-Standard-A' : 'pa-IN-Standard-A' },
           },
         },
       },
