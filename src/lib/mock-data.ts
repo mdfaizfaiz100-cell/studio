@@ -6,6 +6,7 @@ export const providers = [
     bio: 'Dr. Reed is a board-certified cardiologist with over 15 years of experience in treating heart conditions.',
     imageId: 'provider-1',
     contact: '555-0101',
+    password: 'password',
   },
   {
     id: '2',
@@ -14,6 +15,7 @@ export const providers = [
     bio: 'Specializing in skin health, Dr. Chen helps patients with a wide range of dermatological issues.',
     imageId: 'provider-2',
     contact: '555-0102',
+    password: 'password',
   },
   {
     id: '3',
@@ -22,6 +24,7 @@ export const providers = [
     bio: 'With a passion for children\'s health, Dr. Garcia provides comprehensive care for infants, children, and adolescents.',
     imageId: 'provider-3',
     contact: '555-0103',
+    password: 'password',
   },
   {
     id: '4',
@@ -30,6 +33,7 @@ export const providers = [
     bio: 'Dr. Carter is a family medicine physician offering primary care services to patients of all ages.',
     imageId: 'provider-4',
     contact: '555-0104',
+    password: 'password',
   },
 ];
 

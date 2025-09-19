@@ -21,17 +21,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { providers, patients } from '@/lib/mock-data';
 import { User, Shield, Pill, List, Syringe, LogOut } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const loginSchema = z.object({
-  providerId: z.string({ required_error: 'Please select your name to log in.' }),
+  providerId: z.string({ required_error: 'Please select your name.' }),
+  password: z.string().min(1, 'Password is required.'),
 });
 
 export default function DoctorDashboardPage() {
   const [loggedInProviderId, setLoggedInProviderId] = useState<string | null>(null);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -48,7 +52,16 @@ export default function DoctorDashboardPage() {
   }, [loggedInProviderId]);
 
   function onLogin(values: z.infer<typeof loginSchema>) {
-    setLoggedInProviderId(values.providerId);
+    const provider = providers.find((p) => p.id === values.providerId);
+    if (provider && provider.password === values.password) {
+      setLoggedInProviderId(values.providerId);
+    } else {
+      toast({
+        title: "Login Failed",
+        description: "Invalid credentials. Please try again.",
+        variant: "destructive",
+      });
+    }
   }
 
   function handleLogout() {
@@ -63,7 +76,7 @@ export default function DoctorDashboardPage() {
            <CardHeader>
             <CardTitle className="font-headline text-2xl">Doctor Portal Login</CardTitle>
             <CardDescription>
-              Please select your name to access the dashboard.
+              Please enter your credentials to access the dashboard.
             </CardDescription>
            </CardHeader>
            <CardContent>
@@ -89,6 +102,19 @@ export default function DoctorDashboardPage() {
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" placeholder="••••••••" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
