@@ -64,7 +64,7 @@ function SymptomCheckerForm({
                   <FormItem>
                     <FormLabel>Age</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 35" {...field} />
+                      <Input type="number" placeholder="e.g., 35" {...field} value={field.value ?? ''} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -126,10 +126,14 @@ export default function SymptomCheckerPage() {
 
   useEffect(() => {
     audioRef.current = new Audio();
-    audioRef.current.onended = () => setIsPlaying(false);
+    const currentAudioRef = audioRef.current;
+    
+    const onEnded = () => setIsPlaying(false);
+    currentAudioRef.addEventListener('ended', onEnded);
     
     return () => {
-      audioRef.current?.pause();
+      currentAudioRef.pause();
+      currentAudioRef.removeEventListener('ended', onEnded);
     }
   }, []);
 
