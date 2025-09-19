@@ -28,7 +28,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 
+
+type Language = 'hi-IN' | 'pa-IN';
 type ConversationState = 'idle' | 'greeting' | 'askingAge' | 'confirmingAge' | 'askingBloodGroup' | 'confirmingBloodGroup' | 'askingSymptoms' | 'confirmingSymptoms' | 'analyzing' | 'showingResults' | 'error';
 type TranscriptItem = {
     actor: 'user' | 'bot';
@@ -42,6 +46,7 @@ export default function SymptomCheckerPage() {
   const [isListening, setIsListening] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [selectedLang, setSelectedLang] = useState<Language>('hi-IN');
   
   const [conversationState, setConversationState] = useState<ConversationState>('idle');
   const [transcript, setTranscript] = useState<TranscriptItem[]>([]);
@@ -59,6 +64,7 @@ export default function SymptomCheckerPage() {
     if (!synthRef.current) return;
     stopListening();
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
     utterance.onstart = () => setIsPlaying(true);
     utterance.onend = () => {
       setIsPlaying(false);
@@ -69,6 +75,7 @@ export default function SymptomCheckerPage() {
   
   const startListening = () => {
     if (recognitionRef.current && !isListening) {
+      recognitionRef.current.lang = 'en-US';
       recognitionRef.current.start();
     }
   };
@@ -89,7 +96,6 @@ export default function SymptomCheckerPage() {
             const recognition = new webkitSpeechRecognition();
             recognition.continuous = false;
             recognition.interimResults = false;
-            recognition.lang = 'en-US';
 
             recognition.onstart = () => setIsListening(true);
             recognition.onend = () => setIsListening(false);
@@ -163,7 +169,7 @@ export default function SymptomCheckerPage() {
             speak(analyzingText);
             setIsLoading(true);
             try {
-                const response = await symptomChecker(userData);
+                const response = await symptomChecker({...userData, language: selectedLang});
                 setResult(response);
                 if (audioRef.current && response.audioDataUri) {
                     audioRef.current.src = response.audioDataUri;
@@ -189,7 +195,7 @@ export default function SymptomCheckerPage() {
 
     processConversation();
 
-  }, [conversationState, isClient]);
+  }, [conversationState, isClient, userData, selectedLang]);
 
   // Handle speech recognition results
   useEffect(() => {
@@ -284,6 +290,18 @@ export default function SymptomCheckerPage() {
 
   return (
     <div className="container mx-auto max-w-3xl">
+       <div className="flex justify-end mb-4">
+        <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-4 rounded-full bg-background p-2 shadow-lg border">
+            <div className="flex items-center space-x-2">
+                <RadioGroupItem value="hi-IN" id="hi-IN" />
+                <Label htmlFor="hi-IN">Hindi</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+                <RadioGroupItem value="pa-IN" id="pa-IN" />
+                <Label htmlFor="pa-IN">Punjabi</Label>
+            </div>
+        </RadioGroup>
+      </div>
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
@@ -311,7 +329,7 @@ export default function SymptomCheckerPage() {
                         </Button>
                     </div>
                     <p className="text-muted-foreground text-center">
-                        {isListening ? "Listening..." : "Click mic to speak"}
+                        {isListening ? "Listening..." : (isPlaying ? "Assistant is speaking..." : "Click mic to speak")}
                     </p>
                     <div className="w-full bg-secondary/50 rounded-lg p-4 mt-6 h-48 overflow-y-auto">
                         {transcript.map((item, index) => (

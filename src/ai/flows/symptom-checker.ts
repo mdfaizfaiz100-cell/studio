@@ -20,6 +20,7 @@ const SymptomCheckerInputSchema = z.object({
     .describe('A comma-separated list of symptoms experienced by the user.'),
   age: z.number().describe('The age of the user in years.'),
   bloodGroup: z.string().describe('The blood group of the user.'),
+  language: z.enum(['hi-IN', 'pa-IN']).describe('The language for the response.'),
 });
 export type SymptomCheckerInput = z.infer<typeof SymptomCheckerInputSchema>;
 
@@ -53,7 +54,7 @@ export async function symptomChecker(
 
 const symptomCheckerPrompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
-  input: {schema: SymptomCheckerInputSchema},
+  input: {schema: SymptomCheckerInputSchema.omit({ language: true })},
   output: {schema: SymptomCheckerOutputSchema.omit({ audioDataUri: true })},
   model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are an expert medical assistant AI. Your role is to analyze user-described symptoms and provide a list of possible medical conditions.
@@ -107,9 +108,9 @@ async function toWav(
 
 const translationPrompt = ai.definePrompt({
     name: 'translationPrompt',
-    input: { schema: z.string() },
+    input: { schema: z.object({ text: z.string(), languageName: z.string() }) },
     output: { schema: z.string() },
-    prompt: `Translate the following text to Hindi: {{{input}}}`,
+    prompt: `Translate the following text to {{{languageName}}}: {{{text}}}`,
 });
 
 
@@ -120,15 +121,15 @@ const symptomCheckerFlow = ai.defineFlow(
     outputSchema: SymptomCheckerOutputSchema,
   },
   async input => {
-    const {output} = await symptomCheckerPrompt(input);
+    const {output} = await symptomCheckerPrompt({symptoms: input.symptoms, age: input.age, bloodGroup: input.bloodGroup});
 
     if (!output) {
       throw new Error("Failed to get a response from the AI.");
     }
     
-    let translatedSpokenResponse = "विश्लेषण पूरा हो गया है।";
+    let translatedSpokenResponse = input.language === 'hi-IN' ? "विश्लेषण पूरा हो गया है।" : "ਵਿਸ਼ਲੇਸ਼ਣ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ।";
     if (output.spokenResponse) {
-      translatedSpokenResponse = await translationPrompt(output.spokenResponse);
+       translatedSpokenResponse = await translationPrompt({ text: output.spokenResponse, languageName: input.language === 'hi-IN' ? 'Hindi' : 'Punjabi'});
     }
 
     const { media } = await ai.generate({
@@ -137,7 +138,7 @@ const symptomCheckerFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
+            prebuiltVoiceConfig: { voiceName: input.language === 'hi-IN' ? 'hi-IN-Standard-A' : 'pa-IN-Standard-A' },
           },
         },
       },
