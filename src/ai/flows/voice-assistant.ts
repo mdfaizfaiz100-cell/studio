@@ -97,7 +97,7 @@ const voiceAssistantFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: input.language === 'hi-IN' ? 'hi-IN-Standard-A' : 'pa-IN-Standard-A' },
+            prebuiltVoiceConfig: { voiceName: input.language === 'hi-IN' ? 'hi-IN-Wavenet-A' : 'pa-in-Wavenet-A' },
           },
         },
       },
