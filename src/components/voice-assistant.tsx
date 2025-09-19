@@ -33,6 +33,11 @@ export default function VoiceAssistant() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedLang, setSelectedLang] = useState<Language>('hi-IN');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -90,6 +95,10 @@ export default function VoiceAssistant() {
       setIsProcessing(false);
     }
   };
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>

@@ -55,11 +55,25 @@ export default function SymptomCheckerPage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
 
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const speak = useCallback((text: string) => {
     return new Promise<void>((resolve) => {
+      if (!window.speechSynthesis) {
+        setIsSpeaking(false);
+        resolve();
+        return;
+      }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.onstart = () => setIsSpeaking(true);
       utterance.onend = () => {
+        setIsSpeaking(false);
+        resolve();
+      };
+      utterance.onerror = () => {
         setIsSpeaking(false);
         resolve();
       };
@@ -133,7 +147,7 @@ export default function SymptomCheckerPage() {
         
         if (response.audioDataUri && audioRef.current) {
             audioRef.current.src = response.audioDataUri;
-            audioRef.current.play();
+            audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
         }
 
       } else {
@@ -144,7 +158,7 @@ export default function SymptomCheckerPage() {
       }
     } catch(e) {
         console.error(e);
-        const errorMessage = "I'm sorry, an error occurred. Please try again.";
+        const errorMessage = e instanceof Error && e.message === "no-speech" ? "I didn't catch that. Please try again." : "I'm sorry, an error occurred. Please try again.";
         setConversation(prev => [...prev, {sender: 'ai', text: errorMessage}]);
         speak(errorMessage);
         setError(errorMessage);
@@ -154,29 +168,35 @@ export default function SymptomCheckerPage() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
-      const recognition = new webkitSpeechRecognition();
+      const recognition = new (window.webkitSpeechRecognition || window.SpeechRecognition)();
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.lang = 'en-US';
       recognitionRef.current = recognition;
     }
 
-    audioRef.current = new Audio();
+    if (!audioRef.current) {
+        audioRef.current = new Audio();
+    }
     const currentAudioRef = audioRef.current;
     
     const onPlay = () => setIsSpeaking(true);
     const onEnded = () => setIsSpeaking(false);
     currentAudioRef.addEventListener('play', onPlay);
+    currentAudioRef.addEventListener('pause', onEnded);
     currentAudioRef.addEventListener('ended', onEnded);
     
     return () => {
       if (currentAudioRef) {
         currentAudioRef.pause();
         currentAudioRef.removeEventListener('play', onPlay);
+        currentAudioRef.removeEventListener('pause', onEnded);
         currentAudioRef.removeEventListener('ended', onEnded);
       }
       recognitionRef.current?.stop();
-      window.speechSynthesis.cancel();
+      if(window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
     }
   }, []);
   
@@ -201,6 +221,7 @@ export default function SymptomCheckerPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {isClient ? (
             <div className="flex flex-col items-center gap-6">
                 <Button 
                     onClick={startConversation} 
@@ -228,6 +249,12 @@ export default function SymptomCheckerPage() {
                     ))}
                 </div>
             </div>
+          ) : (
+            <div className="flex justify-center p-8">
+              <Loader2 className="w-10 h-10 animate-spin" />
+            </div>
+          )}
+
 
           {error && (
             <Alert variant="destructive" className="mt-6">
