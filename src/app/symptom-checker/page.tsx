@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -128,7 +129,7 @@ export default function SymptomCheckerPage() {
             <div className="mt-8 space-y-6">
               <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
                 <Lightbulb className="text-yellow-500" />
-                AI Analysis Results
+                AI-Powered Insights
               </h2>
 
               {result.possibleConditions.map((item, index) => (
