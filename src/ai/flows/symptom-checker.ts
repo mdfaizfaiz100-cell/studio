@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -9,7 +10,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import { googleAI } from '@genkit-ai/googleai';
 import wav from 'wav';
 
@@ -70,7 +71,7 @@ const symptomCheckerPrompt = ai.definePrompt({
   6.  'isEmergency': A boolean value indicating if the described symptoms could represent a medical emergency that requires immediate attention.
   7.  'doctorRecommendation': A concise recommendation on when a user with these symptoms should consult a doctor (e.g., "If symptoms persist for more than 3 days," or "Seek immediate medical attention.").
 
-  Also, provide a 'spokenResponse'. This should be a very brief (2-3 sentences) summary of the most probable condition. Start by mentioning the most likely condition based on your analysis, suggest one key action (like taking a specific type of OTC medicine), and reiterate the doctor recommendation. For example: "Based on your symptoms, the most likely condition is the common cold. I suggest trying a decongestant. Please see a doctor if your symptoms don't improve in a week."
+  Also, provide a 'spokenResponse'. This should be a very brief (2-3 sentences) summary of the most probable condition in English. Start by mentioning the most likely condition based on your analysis, suggest one key action (like taking a specific type of OTC medicine), and reiterate the doctor recommendation. For example: "Based on your symptoms, the most likely condition is the common cold. I suggest trying a decongestant. Please see a doctor if your symptoms don't improve in a week."
 
   Finally, include a 'disclaimer' that this is not a medical diagnosis and the user should consult a healthcare professional.
   Make sure that all fields in the output schema are populated.`,
@@ -104,6 +105,14 @@ async function toWav(
 }
 
 
+const translationPrompt = ai.definePrompt({
+    name: 'translationPrompt',
+    input: { schema: z.string() },
+    output: { schema: z.string() },
+    prompt: `Translate the following text to Hindi: {{{input}}}`,
+});
+
+
 const symptomCheckerFlow = ai.defineFlow(
   {
     name: 'symptomCheckerFlow',
@@ -117,17 +126,19 @@ const symptomCheckerFlow = ai.defineFlow(
       throw new Error("Failed to get a response from the AI.");
     }
     
+    const translatedSpokenResponse = await translationPrompt(output.spokenResponse);
+
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'algenib' },
+            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
           },
         },
       },
-      prompt: output.spokenResponse,
+      prompt: translatedSpokenResponse,
     });
     
     if (!media) {
