@@ -32,6 +32,7 @@ const assistantPrompt = ai.definePrompt({
   name: 'voiceAssistantPrompt',
   input: { schema: z.object({ command: z.string(), language: z.string() }) },
   output: { schema: z.object({ response: z.string(), translation: z.string() }) },
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are a helpful voice assistant for a telehealth application. Respond to the user's command concisely. Provide the response in English, and also provide a translation for the English response in the language with code: {{{language}}}.
 
 User command: {{{command}}}`,

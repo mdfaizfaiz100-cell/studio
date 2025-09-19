@@ -10,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { googleAI } from '@genkit-ai/googleai';
 
 const SymptomCheckerInputSchema = z.object({
   symptoms: z
@@ -42,6 +43,7 @@ const symptomCheckerPrompt = ai.definePrompt({
   name: 'symptomCheckerPrompt',
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
+  model: googleAI.model('gemini-1.5-flash-latest'),
   prompt: `You are a medical assistant that suggests possible conditions a user might have based on their symptoms.
 
   Symptoms: {{{symptoms}}}
