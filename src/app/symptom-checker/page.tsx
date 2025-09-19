@@ -28,9 +28,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-
 
 type Language = 'hi-IN' | 'pa-IN';
 type ConversationState = 'idle' | 'greeting' | 'askingAge' | 'confirmingAge' | 'askingBloodGroup' | 'confirmingBloodGroup' | 'askingSymptoms' | 'confirmingSymptoms' | 'analyzing' | 'showingResults' | 'error';
@@ -46,7 +43,7 @@ export default function SymptomCheckerPage() {
   const [isListening, setIsListening] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isClient, setIsClient] = useState(false);
-  const [selectedLang, setSelectedLang] = useState<Language>('hi-IN');
+  const selectedLang: Language = 'hi-IN';
   
   const [conversationState, setConversationState] = useState<ConversationState>('idle');
   const [transcript, setTranscript] = useState<TranscriptItem[]>([]);
@@ -291,24 +288,10 @@ export default function SymptomCheckerPage() {
     <div className="container mx-auto max-w-3xl">
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-center">
-            <div>
-              <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
-              <CardDescription>
-                Have a conversation with our AI assistant to get insights. This is not a medical diagnosis.
-              </CardDescription>
-            </div>
-            <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-4 rounded-full bg-secondary p-2 shadow-inner border">
-              <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="hi-IN" id="hi-IN" />
-                  <Label htmlFor="hi-IN">Hindi</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="pa-IN" id="pa-IN" />
-                  <Label htmlFor="pa-IN">Punjabi</Label>
-              </div>
-            </RadioGroup>
-          </div>
+            <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
+            <CardDescription>
+              Have a conversation with our AI assistant to get insights. This is not a medical diagnosis.
+            </CardDescription>
         </CardHeader>
         <CardContent>
             {conversationState === 'idle' && (
