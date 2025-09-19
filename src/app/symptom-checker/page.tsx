@@ -153,7 +153,7 @@ export default function SymptomCheckerPage() {
                     <FormItem className="md:col-span-1">
                       <FormLabel>Age</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 35" {...field} value={field.value ?? ''} />
+                        <Input type="number" placeholder="e.g., 35" {...field} value={field.value || ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -235,7 +235,7 @@ export default function SymptomCheckerPage() {
                <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
                     <Lightbulb className="text-yellow-500" />
-                    AI-Powered Symptom Analysis
+                    AI Analysis
                 </h2>
                 {result.audioDataUri && (
                     <Button onClick={playAudio} variant="outline" size="icon" disabled={isLoading}>
