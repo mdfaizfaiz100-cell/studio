@@ -289,24 +289,26 @@ export default function SymptomCheckerPage() {
 
   return (
     <div className="container mx-auto max-w-3xl">
-       <div className="flex justify-end mb-4">
-        <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-4 rounded-full bg-background p-2 shadow-lg border">
-            <div className="flex items-center space-x-2">
-                <RadioGroupItem value="hi-IN" id="hi-IN" />
-                <Label htmlFor="hi-IN">Hindi</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-                <RadioGroupItem value="pa-IN" id="pa-IN" />
-                <Label htmlFor="pa-IN">Punjabi</Label>
-            </div>
-        </RadioGroup>
-      </div>
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
-          <CardDescription>
-            Have a conversation with our AI assistant to get insights. This is not a medical diagnosis.
-          </CardDescription>
+          <div className="flex justify-between items-center">
+            <div>
+              <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
+              <CardDescription>
+                Have a conversation with our AI assistant to get insights. This is not a medical diagnosis.
+              </CardDescription>
+            </div>
+            <RadioGroup defaultValue="hi-IN" onValueChange={(value: Language) => setSelectedLang(value)} className="flex gap-4 rounded-full bg-secondary p-2 shadow-inner border">
+              <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="hi-IN" id="hi-IN" />
+                  <Label htmlFor="hi-IN">Hindi</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="pa-IN" id="pa-IN" />
+                  <Label htmlFor="pa-IN">Punjabi</Label>
+              </div>
+            </RadioGroup>
+          </div>
         </CardHeader>
         <CardContent>
             {conversationState === 'idle' && (
@@ -406,8 +408,7 @@ export default function SymptomCheckerPage() {
                         <h4 className="font-semibold mb-2 flex items-center gap-2"><ShieldCheck size={16} />Common Symptoms</h4>
                         <div className="flex flex-wrap gap-2">
                           {item.symptoms.map((symptom, i) => (
-                            <Badge key={i} variant="secondary">{symptom}</Badge>
-                          ))}
+                            <Badge key={i} variant="secondary">{symptom}</Badge>                          ))}
                         </div>
                      </div>
                      <Separator />
@@ -446,5 +447,3 @@ export default function SymptomCheckerPage() {
     </div>
   );
 }
-
-    
