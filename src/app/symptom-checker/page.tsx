@@ -8,6 +8,7 @@ import { symptomChecker, SymptomCheckerInput, SymptomCheckerOutput } from '@/ai/
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Lightbulb, TriangleAlert, ShieldCheck, Pill, Siren } from 'lucide-react';
@@ -17,21 +18,24 @@ import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   symptoms: z.string().min(10, { message: 'Please describe your symptoms in at least 10 characters.' }),
+  age: z.coerce.number().positive({ message: 'Please enter a valid age.' }).int(),
 });
+
+type FormSchema = z.infer<typeof formSchema>;
 
 export default function SymptomCheckerPage() {
   const [result, setResult] = useState<SymptomCheckerOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       symptoms: '',
     },
   });
 
-  const onSubmit: SubmitHandler<SymptomCheckerInput> = async (data) => {
+  const onSubmit: SubmitHandler<FormSchema> = async (data) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
@@ -66,29 +70,44 @@ export default function SymptomCheckerPage() {
         <CardHeader>
           <CardTitle className="font-headline">Symptom Checker</CardTitle>
           <CardDescription>
-            Enter your symptoms below to get AI-powered insights. This is not a medical diagnosis.
+            Enter your symptoms and age below to get AI-powered insights. This is not a medical diagnosis.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="symptoms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Describe your symptoms</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., 'I have a persistent cough, a slight fever, and a headache.'"
-                        className="min-h-[120px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid md:grid-cols-4 gap-6">
+                <FormField
+                  control={form.control}
+                  name="age"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-1">
+                      <FormLabel>Age</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 35" {...field} onChange={event => field.onChange(+event.target.value)} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="symptoms"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-3">
+                      <FormLabel>Describe your symptoms</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="e.g., 'I have a persistent cough, a slight fever, and a headache.'"
+                          className="min-h-[120px]"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Analyze Symptoms
