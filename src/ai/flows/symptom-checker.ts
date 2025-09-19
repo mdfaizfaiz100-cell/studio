@@ -24,6 +24,9 @@ const PossibleConditionSchema = z.object({
   confidence: z.enum(['low', 'medium', 'high']).describe('The confidence level of this being the correct condition.'),
   explanation: z.string().describe('A brief explanation of why this condition is a possibility based on the symptoms provided.'),
   symptoms: z.array(z.string()).describe('A list of common symptoms associated with this condition.'),
+  medicationSuggestions: z.array(z.string()).describe('A list of over-the-counter medication suggestions.'),
+  isEmergency: z.boolean().describe('Whether the condition is a medical emergency.'),
+  doctorRecommendation: z.string().describe('Recommendation on when to see a doctor.'),
 });
 
 const SymptomCheckerOutputSchema = z.object({
@@ -52,13 +55,16 @@ const symptomCheckerPrompt = ai.definePrompt({
   User's Symptoms: {{{symptoms}}}
 
   Based on the user's symptoms, identify 2-3 possible conditions. For each condition, provide the following:
-  1. 'condition': The name of the condition.
-  2. 'confidence': Your confidence level ('low', 'medium', or 'high') that this condition matches the symptoms.
-  3. 'explanation': A short (1-2 sentence) explanation for why the user's symptoms might suggest this condition.
-  4. 'symptoms': A list of common symptoms associated with the condition.
+  1.  'condition': The name of the condition.
+  2.  'confidence': Your confidence level ('low', 'medium', or 'high') that this condition matches the symptoms.
+  3.  'explanation': A short (1-2 sentence) explanation for why the user's symptoms might suggest this condition.
+  4.  'symptoms': A list of common symptoms associated with the condition.
+  5.  'medicationSuggestions': A list of 2-3 common over-the-counter medications that may help alleviate the symptoms.
+  6.  'isEmergency': A boolean value indicating if the described symptoms could represent a medical emergency that requires immediate attention.
+  7.  'doctorRecommendation': A concise recommendation on when a user with these symptoms should consult a doctor (e.g., "If symptoms persist for more than 3 days," or "Seek immediate medical attention.").
 
   Finally, include a 'disclaimer' that this is not a medical diagnosis and the user should consult a healthcare professional.
-  Make sure that possibleConditions and disclaimer are set.`,
+  Make sure that all fields in the output schema are populated.`,
 });
 
 const symptomCheckerFlow = ai.defineFlow(

@@ -10,9 +10,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Lightbulb, TriangleAlert, ShieldCheck } from 'lucide-react';
+import { Loader2, Lightbulb, TriangleAlert, ShieldCheck, Pill, Siren } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 const formSchema = z.object({
   symptoms: z.string().min(10, { message: 'Please describe your symptoms in at least 10 characters.' }),
@@ -111,7 +112,19 @@ export default function SymptomCheckerPage() {
               </h2>
 
               {result.possibleConditions.map((item, index) => (
-                <Card key={index} className="border-l-4 border-primary">
+                <Card key={index} className={cn(
+                  "border-l-4",
+                  item.isEmergency ? "border-destructive" : "border-primary"
+                )}>
+                  {item.isEmergency && (
+                     <Alert variant="destructive" className="rounded-b-none border-0 border-b">
+                      <Siren className="h-4 w-4" />
+                       <AlertTitle className="font-headline">Potential Emergency</AlertTitle>
+                       <AlertDescription>
+                        Based on your symptoms, this could be a medical emergency. {item.doctorRecommendation}
+                       </AlertDescription>
+                     </Alert>
+                  )}
                   <CardHeader>
                     <div className="flex justify-between items-start gap-4">
                         <div>
@@ -123,13 +136,33 @@ export default function SymptomCheckerPage() {
                         </Badge>
                     </div>
                   </CardHeader>
-                  <CardContent>
-                    <h4 className="font-semibold mb-2 flex items-center gap-2"><ShieldCheck size={16} />Common Symptoms</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {item.symptoms.map((symptom, i) => (
-                        <Badge key={i} variant="secondary">{symptom}</Badge>
-                      ))}
-                    </div>
+                  <CardContent className="space-y-4">
+                     <div>
+                        <h4 className="font-semibold mb-2 flex items-center gap-2"><ShieldCheck size={16} />Common Symptoms</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {item.symptoms.map((symptom, i) => (
+                            <Badge key={i} variant="secondary">{symptom}</Badge>
+                          ))}
+                        </div>
+                     </div>
+                     <Separator />
+                      <div>
+                        <h4 className="font-semibold mb-2 flex items-center gap-2"><Pill size={16} />OTC Medication Suggestions</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {item.medicationSuggestions.map((med, i) => (
+                            <Badge key={i} variant="outline">{med}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    {!item.isEmergency && (
+                        <>
+                        <Separator />
+                        <div>
+                            <h4 className="font-semibold mb-2">Doctor Recommendation</h4>
+                            <p className="text-sm text-muted-foreground">{item.doctorRecommendation}</p>
+                        </div>
+                        </>
+                    )}
                   </CardContent>
                 </Card>
               ))}
