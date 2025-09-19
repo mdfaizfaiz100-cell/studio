@@ -120,7 +120,7 @@ const symptomCheckerFlow = ai.defineFlow(
     inputSchema: SymptomCheckerInputSchema,
     outputSchema: SymptomCheckerOutputSchema,
   },
-  async input => {
+  async (input) => {
     const {output} = await symptomCheckerPrompt({symptoms: input.symptoms, age: input.age, bloodGroup: input.bloodGroup});
 
     if (!output) {
