@@ -25,7 +25,6 @@ import {
   ShieldCheck,
   Pill,
   Siren,
-  Play,
   Bot
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -132,10 +131,20 @@ export default function SymptomCheckerPage() {
     currentAudioRef.addEventListener('ended', onEnded);
     
     return () => {
-      currentAudioRef.pause();
-      currentAudioRef.removeEventListener('ended', onEnded);
+      if (currentAudioRef) {
+        currentAudioRef.pause();
+        currentAudioRef.removeEventListener('ended', onEnded);
+      }
     }
   }, []);
+
+  const playAnalysisAudio = (audioDataUri: string) => {
+    if (audioDataUri && audioRef.current) {
+        audioRef.current.src = audioDataUri;
+        audioRef.current.play();
+        setIsPlaying(true);
+    }
+  }
 
   async function onSubmit(values: z.infer<typeof symptomSchema>) {
     setIsLoading(true);
@@ -145,25 +154,14 @@ export default function SymptomCheckerPage() {
     try {
       const response = await symptomChecker(values);
       setResult(response);
+      if (response.audioDataUri) {
+        playAnalysisAudio(response.audioDataUri);
+      }
     } catch (e) {
       console.error(e);
       setError('An error occurred while analyzing your symptoms. Please try again.');
     } finally {
       setIsLoading(false);
-    }
-  }
-
-  const playAnalysisAudio = () => {
-    if (result?.audioDataUri && audioRef.current) {
-      if(isPlaying) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        setIsPlaying(false);
-      } else {
-        audioRef.current.src = result.audioDataUri;
-        audioRef.current.play();
-        setIsPlaying(true);
-      }
     }
   }
   
@@ -204,15 +202,9 @@ export default function SymptomCheckerPage() {
             <div className="mt-8 space-y-6">
                <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
-                    <Lightbulb className="text-yellow-500" />
+                    {isPlaying ? <Bot className="text-primary animate-pulse" /> : <Lightbulb className="text-yellow-500" />}
                     Analysis Results
                 </h2>
-                {result.audioDataUri && (
-                    <Button onClick={playAnalysisAudio} variant="outline" size="icon" disabled={isLoading}>
-                        {isPlaying ? <Bot className="h-5 w-5 animate-pulse" /> : <Play className="h-5 w-5" />}
-                        <span className="sr-only">Play audio summary</span>
-                    </Button>
-                )}
               </div>
 
               {result.possibleConditions.map((item, index) => (
