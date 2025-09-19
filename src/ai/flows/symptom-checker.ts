@@ -104,13 +104,6 @@ async function toWav(
   });
 }
 
-const translationPrompt = ai.definePrompt({
-    name: 'translationPrompt',
-    input: { schema: z.string() },
-    output: { schema: z.string() },
-    prompt: `Translate the following text to Hindi: {{{input}}}`,
-});
-
 const symptomCheckerFlow = ai.defineFlow(
   {
     name: 'symptomCheckerFlow',
@@ -124,23 +117,14 @@ const symptomCheckerFlow = ai.defineFlow(
       throw new Error("Failed to get a response from the AI.");
     }
     
-    let translatedSpokenResponse = "विश्लेषण पूरा हो गया है।";
-    // Ensure output.spokenResponse is a non-empty string before translating.
-    if (output.spokenResponse && output.spokenResponse.trim() !== '') {
-       translatedSpokenResponse = await translationPrompt(output.spokenResponse);
-    }
+    const spokenResponse = output.spokenResponse ?? "Analysis complete.";
 
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
       config: {
         responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'hi-IN-Standard-A' },
-          },
-        },
       },
-      prompt: translatedSpokenResponse,
+      prompt: spokenResponse,
     });
     
     if (!media) {
@@ -156,7 +140,7 @@ const symptomCheckerFlow = ai.defineFlow(
 
     return {
       ...output,
-      spokenResponse: output.spokenResponse ?? "Analysis complete.",
+      spokenResponse: spokenResponse,
       audioDataUri: `data:audio/wav;base64,${wavBase64}`,
     };
   }
