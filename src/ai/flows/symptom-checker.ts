@@ -125,7 +125,8 @@ const symptomCheckerFlow = ai.defineFlow(
     }
     
     let translatedSpokenResponse = "विश्लेषण पूरा हो गया है।";
-    if (output.spokenResponse) {
+    // Ensure output.spokenResponse is a non-empty string before translating.
+    if (output.spokenResponse && output.spokenResponse.trim() !== '') {
        translatedSpokenResponse = await translationPrompt(output.spokenResponse);
     }
 
