@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { symptomChecker, SymptomCheckerInput, SymptomCheckerOutput } from '@/ai/flows/symptom-checker';
+import { symptomChecker, SymptomCheckerOutput } from '@/ai/flows/symptom-checker';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
@@ -32,6 +32,7 @@ export default function SymptomCheckerPage() {
   const [error, setError] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -40,12 +41,13 @@ export default function SymptomCheckerPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       symptoms: '',
-      age: undefined,
+      age: 0,
       bloodGroup: '',
     },
   });
 
   useEffect(() => {
+    setIsClient(true);
     if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
       const recognition = new webkitSpeechRecognition();
       recognition.continuous = false;
@@ -133,6 +135,10 @@ export default function SymptomCheckerPage() {
     }
   };
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="container mx-auto max-w-3xl">
       <Card>
@@ -153,7 +159,7 @@ export default function SymptomCheckerPage() {
                     <FormItem className="md:col-span-1">
                       <FormLabel>Age</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 35" {...field} value={field.value || ''} />
+                        <Input type="number" placeholder="e.g., 35" {...field} onChange={e => field.onChange(e.target.value === '' ? 0 : parseInt(e.target.value, 10))} value={field.value || ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -235,7 +241,7 @@ export default function SymptomCheckerPage() {
                <div className="flex justify-between items-center">
                 <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
                     <Lightbulb className="text-yellow-500" />
-                    AI Analysis
+                    Analysis Results
                 </h2>
                 {result.audioDataUri && (
                     <Button onClick={playAudio} variant="outline" size="icon" disabled={isLoading}>
