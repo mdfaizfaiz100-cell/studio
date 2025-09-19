@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -43,7 +43,16 @@ export default function SymptomCheckerPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useState(new Audio())[0];
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    audioRef.current = new Audio();
+    audioRef.current.onended = () => setIsPlaying(false);
+    
+    return () => {
+      audioRef.current?.pause();
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof symptomSchema>>({
     resolver: zodResolver(symptomSchema),
@@ -71,16 +80,15 @@ export default function SymptomCheckerPage() {
   }
 
   const playAnalysisAudio = () => {
-    if (result?.audioDataUri) {
+    if (result?.audioDataUri && audioRef.current) {
       if(isPlaying) {
-        audioRef.pause();
-        audioRef.currentTime = 0;
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
         setIsPlaying(false);
       } else {
-        audioRef.src = result.audioDataUri;
-        audioRef.play();
+        audioRef.current.src = result.audioDataUri;
+        audioRef.current.play();
         setIsPlaying(true);
-        audioRef.onended = () => setIsPlaying(false);
       }
     }
   }
