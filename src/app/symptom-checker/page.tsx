@@ -32,6 +32,7 @@ export default function SymptomCheckerPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       symptoms: '',
+      age: undefined,
     },
   });
 
@@ -84,7 +85,7 @@ export default function SymptomCheckerPage() {
                     <FormItem className="md:col-span-1">
                       <FormLabel>Age</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 35" {...field} onChange={event => field.onChange(+event.target.value)} />
+                        <Input type="number" placeholder="e.g., 35" {...field} onChange={event => field.onChange(+event.target.value)} value={field.value ?? ''} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
