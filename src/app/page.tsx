@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Stethoscope, Users, Calendar, Video, FileText, Bell } from "lucide-react";
+import { Stethoscope, Users, Calendar, FileText, Bell } from "lucide-react";
 import Link from 'next/link';
 
 const features = [
@@ -20,12 +20,6 @@ const features = [
     description: "Schedule your next virtual visit.",
     href: "/appointments",
     icon: <Calendar className="w-8 h-8 text-primary" />,
-  },
-  {
-    title: "Virtual Consultation",
-    description: "Connect with providers live.",
-    href: "/consultation",
-    icon: <Video className="w-8 h-8 text-primary" />,
   },
   {
     title: "Health Records",
