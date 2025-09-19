@@ -10,7 +10,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Lightbulb, TriangleAlert } from 'lucide-react';
+import { Loader2, Lightbulb, TriangleAlert, ShieldCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   symptoms: z.string().min(10, { message: 'Please describe your symptoms in at least 10 characters.' }),
@@ -41,6 +43,19 @@ export default function SymptomCheckerPage() {
       console.error(e);
     } finally {
       setIsLoading(false);
+    }
+  };
+  
+  const getConfidenceClass = (confidence: 'low' | 'medium' | 'high') => {
+    switch (confidence) {
+      case 'high':
+        return 'bg-destructive/80';
+      case 'medium':
+        return 'bg-yellow-500';
+      case 'low':
+        return 'bg-green-500';
+      default:
+        return 'bg-secondary';
     }
   };
 
@@ -90,17 +105,34 @@ export default function SymptomCheckerPage() {
 
           {result && (
             <div className="mt-8 space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 font-headline">
-                    <Lightbulb className="text-yellow-500" />
-                    Symptoms of Possible Diseases
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="whitespace-pre-wrap">{result.symptomsOfDiseases}</p>
-                </CardContent>
-              </Card>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground font-headline flex items-center gap-2">
+                <Lightbulb className="text-yellow-500" />
+                AI Analysis Results
+              </h2>
+
+              {result.possibleConditions.map((item, index) => (
+                <Card key={index} className="border-l-4 border-primary">
+                  <CardHeader>
+                    <div className="flex justify-between items-start gap-4">
+                        <div>
+                            <CardTitle className="font-headline">{item.condition}</CardTitle>
+                            <CardDescription className="mt-1">{item.explanation}</CardDescription>
+                        </div>
+                         <Badge className={cn("capitalize text-white whitespace-nowrap", getConfidenceClass(item.confidence))}>
+                           {item.confidence} Confidence
+                        </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <h4 className="font-semibold mb-2 flex items-center gap-2"><ShieldCheck size={16} />Common Symptoms</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {item.symptoms.map((symptom, i) => (
+                        <Badge key={i} variant="secondary">{symptom}</Badge>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
 
               <Alert variant="default" className="bg-primary/10 border-primary/50">
                 <TriangleAlert className="h-4 w-4 text-primary" />

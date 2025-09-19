@@ -19,12 +19,15 @@ const SymptomCheckerInputSchema = z.object({
 });
 export type SymptomCheckerInput = z.infer<typeof SymptomCheckerInputSchema>;
 
+const PossibleConditionSchema = z.object({
+  condition: z.string().describe('The name of the possible medical condition.'),
+  confidence: z.enum(['low', 'medium', 'high']).describe('The confidence level of this being the correct condition.'),
+  explanation: z.string().describe('A brief explanation of why this condition is a possibility based on the symptoms provided.'),
+  symptoms: z.array(z.string()).describe('A list of common symptoms associated with this condition.'),
+});
+
 const SymptomCheckerOutputSchema = z.object({
-  symptomsOfDiseases: z
-    .string()
-    .describe(
-      'A list of symptoms for possible medical conditions that could be causing the initial symptoms.'
-    ),
+  possibleConditions: z.array(PossibleConditionSchema).describe('A list of possible medical conditions with details.'),
   disclaimer: z
     .string()
     .describe(
@@ -44,12 +47,18 @@ const symptomCheckerPrompt = ai.definePrompt({
   input: {schema: SymptomCheckerInputSchema},
   output: {schema: SymptomCheckerOutputSchema},
   model: googleAI.model('gemini-1.5-flash-latest'),
-  prompt: `You are a medical assistant that suggests possible conditions a user might have based on their symptoms and lists the typical symptoms for those conditions.
+  prompt: `You are an expert medical assistant AI. Your role is to analyze user-described symptoms and provide a list of possible medical conditions.
 
   User's Symptoms: {{{symptoms}}}
 
-  Based on the user's symptoms, identify a few possible conditions. For each of those possible conditions, list their common symptoms. Do not provide a diagnosis. Include a disclaimer that this information is not a diagnosis and should not replace professional medical advice.
-  Make sure that symptomsOfDiseases and disclaimer are set.`,
+  Based on the user's symptoms, identify 2-3 possible conditions. For each condition, provide the following:
+  1. 'condition': The name of the condition.
+  2. 'confidence': Your confidence level ('low', 'medium', or 'high') that this condition matches the symptoms.
+  3. 'explanation': A short (1-2 sentence) explanation for why the user's symptoms might suggest this condition.
+  4. 'symptoms': A list of common symptoms associated with the condition.
+
+  Finally, include a 'disclaimer' that this is not a medical diagnosis and the user should consult a healthcare professional.
+  Make sure that possibleConditions and disclaimer are set.`,
 });
 
 const symptomCheckerFlow = ai.defineFlow(
