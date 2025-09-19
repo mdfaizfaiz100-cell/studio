@@ -126,7 +126,10 @@ const symptomCheckerFlow = ai.defineFlow(
       throw new Error("Failed to get a response from the AI.");
     }
     
-    const translatedSpokenResponse = await translationPrompt(output.spokenResponse);
+    let translatedSpokenResponse = "विश्लेषण पूरा हो गया है।";
+    if (output.spokenResponse) {
+      translatedSpokenResponse = await translationPrompt(output.spokenResponse);
+    }
 
     const { media } = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
@@ -154,6 +157,7 @@ const symptomCheckerFlow = ai.defineFlow(
 
     return {
       ...output,
+      spokenResponse: output.spokenResponse ?? "Analysis complete.",
       audioDataUri: `data:audio/wav;base64,${wavBase64}`,
     };
   }
