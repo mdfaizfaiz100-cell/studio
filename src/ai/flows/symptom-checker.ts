@@ -104,14 +104,12 @@ async function toWav(
   });
 }
 
-
 const translationPrompt = ai.definePrompt({
     name: 'translationPrompt',
     input: { schema: z.string() },
     output: { schema: z.string() },
     prompt: `Translate the following text to Hindi: {{{input}}}`,
 });
-
 
 const symptomCheckerFlow = ai.defineFlow(
   {
