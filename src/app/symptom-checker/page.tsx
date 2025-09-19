@@ -38,12 +38,91 @@ const symptomSchema = z.object({
   bloodGroup: z.string().min(2, 'Please enter your blood group (e.g., A+, O-).'),
 });
 
+function SymptomCheckerForm({
+    isLoading,
+    onSubmit
+}: {
+    isLoading: boolean,
+    onSubmit: (values: z.infer<typeof symptomSchema>) => void
+}) {
+    const form = useForm<z.infer<typeof symptomSchema>>({
+        resolver: zodResolver(symptomSchema),
+        defaultValues: {
+            symptoms: '',
+            age: undefined,
+            bloodGroup: '',
+        },
+    });
+
+    return (
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="age"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Age</FormLabel>
+                    <FormControl>
+                      <Input type="number" placeholder="e.g., 35" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="bloodGroup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Blood Group</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., O+" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="symptoms"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Symptoms</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., I have a sore throat, headache, and a slight fever."
+                        className="min-h-[100px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : null}
+                Analyze Symptoms
+              </Button>
+            </form>
+          </Form>
+    )
+}
+
 export default function SymptomCheckerPage() {
   const [result, setResult] = useState<SymptomCheckerOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   useEffect(() => {
     audioRef.current = new Audio();
@@ -53,15 +132,6 @@ export default function SymptomCheckerPage() {
       audioRef.current?.pause();
     }
   }, []);
-
-  const form = useForm<z.infer<typeof symptomSchema>>({
-    resolver: zodResolver(symptomSchema),
-    defaultValues: {
-      symptoms: '',
-      age: undefined,
-      bloodGroup: '',
-    },
-  });
 
   async function onSubmit(values: z.infer<typeof symptomSchema>) {
     setIsLoading(true);
@@ -116,59 +186,7 @@ export default function SymptomCheckerPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="age"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Age</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="e.g., 35" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="bloodGroup"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Blood Group</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., O+" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="symptoms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Symptoms</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., I have a sore throat, headache, and a slight fever."
-                        className="min-h-[100px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" disabled={isLoading} className="w-full">
-                {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Analyze Symptoms
-              </Button>
-            </form>
-          </Form>
+          {isClient ? <SymptomCheckerForm isLoading={isLoading} onSubmit={onSubmit} /> : <div className="space-y-6"><div className="h-20" /><div className="h-20" /><div className="h-28" /><div className="h-10" /></div> }
 
           {error && (
             <Alert variant="destructive" className="mt-6">
