@@ -52,3 +52,69 @@ export const reminders = [
   { id: '3', type: 'medication', title: 'Take Metformin', datetime: '2024-08-10T20:00:00Z' },
   { id: '4', type: 'appointment', title: 'Dermatology Follow-up with Dr. Chen', datetime: '2024-08-22T14:30:00Z' },
 ];
+
+export const patients = [
+  {
+    id: 'p1',
+    name: 'John Smith',
+    providerId: '1',
+    healthRecords: {
+      allergies: ['Penicillin'],
+      medications: [{ name: 'Aspirin', dosage: '81mg', frequency: 'Once daily' }],
+      conditions: ['Coronary Artery Disease'],
+      immunizations: [
+        { name: 'Tetanus', date: '2022-01-10' },
+        { name: 'Influenza', date: '2023-10-05' },
+      ],
+    },
+  },
+  {
+    id: 'p2',
+    name: 'Jane Doe',
+    providerId: '1',
+    healthRecords: {
+      allergies: ['None'],
+      medications: [{ name: 'Atorvastatin', dosage: '20mg', frequency: 'Once daily' }],
+      conditions: ['High Cholesterol'],
+      immunizations: [{ name: 'Influenza', date: '2023-11-01' }],
+    },
+  },
+  {
+    id: 'p3',
+    name: 'Peter Jones',
+    providerId: '2',
+    healthRecords: {
+      allergies: ['Sulfa drugs'],
+      medications: [{ name: 'Topical steroid cream', dosage: 'as needed', frequency: 'as needed' }],
+      conditions: ['Eczema'],
+      immunizations: [],
+    },
+  },
+   {
+    id: 'p4',
+    name: 'Emily White',
+    providerId: '3',
+    healthRecords: {
+      allergies: ['None'],
+      medications: [],
+      conditions: ['Asthma'],
+      immunizations: [
+        { name: 'MMR', date: '2019-05-20' },
+        { name: 'Varicella', date: '2019-05-20' }
+      ],
+    },
+  },
+  {
+    id: 'p5',
+    name: 'Michael Brown',
+    providerId: '4',
+    healthRecords: {
+      allergies: ['None'],
+      medications: [],
+      conditions: ['Healthy'],
+      immunizations: [
+         { name: 'Influenza', date: '2023-09-15' }
+      ],
+    },
+  },
+];
