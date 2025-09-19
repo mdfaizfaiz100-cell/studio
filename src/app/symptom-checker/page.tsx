@@ -2,29 +2,38 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { symptomChecker, SymptomCheckerOutput } from '@/ai/flows/symptom-checker';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Lightbulb, TriangleAlert, ShieldCheck, Pill, Siren, Mic, Bot, Play } from 'lucide-react';
+import {
+  Loader2,
+  Lightbulb,
+  TriangleAlert,
+  ShieldCheck,
+  Pill,
+  Siren,
+  Mic,
+  Bot,
+  Play,
+  User,
+  HeartPulse,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const formSchema = z.object({
-  symptoms: z.string().min(10, { message: 'Please describe your symptoms in at least 10 characters.' }),
-  age: z.coerce.number().positive({ message: 'Please enter a valid age.' }).int(),
-  bloodGroup: z.string().min(1, { message: 'Please select your blood group.' }),
-});
-
-type FormSchema = z.infer<typeof formSchema>;
+type ConversationState = 'idle' | 'greeting' | 'askingAge' | 'confirmingAge' | 'askingBloodGroup' | 'confirmingBloodGroup' | 'askingSymptoms' | 'confirmingSymptoms' | 'analyzing' | 'showingResults' | 'error';
+type TranscriptItem = {
+    actor: 'user' | 'bot';
+    message: string;
+};
 
 export default function SymptomCheckerPage() {
   const [result, setResult] = useState<SymptomCheckerOutput | null>(null);
@@ -33,64 +42,213 @@ export default function SymptomCheckerPage() {
   const [isListening, setIsListening] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  
+  const [conversationState, setConversationState] = useState<ConversationState>('idle');
+  const [transcript, setTranscript] = useState<TranscriptItem[]>([]);
+  const [userData, setUserData] = useState({ age: 0, bloodGroup: '', symptoms: ''});
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const synthRef = useRef<SpeechSynthesis | null>(null);
 
-  const form = useForm<FormSchema>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      symptoms: '',
-      age: 0,
-      bloodGroup: '',
-    },
-  });
+  const addTranscript = (actor: 'user' | 'bot', message: string) => {
+    setTranscript(prev => [...prev, { actor, message }]);
+  };
 
-  useEffect(() => {
-    setIsClient(true);
-    if (typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
-      const recognition = new webkitSpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => setIsListening(true);
-      recognition.onend = () => setIsListening(false);
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        form.setValue('symptoms', transcript);
-      };
-      recognition.onerror = (event) => {
-        console.error('Speech recognition error:', event.error);
-        setIsListening(false);
-      };
-
-      recognitionRef.current = recognition;
-    }
-
-    audioRef.current = new Audio();
-    audioRef.current.onplay = () => setIsPlaying(true);
-    audioRef.current.onended = () => setIsPlaying(false);
-
-    return () => {
-      recognitionRef.current?.stop();
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.src = '';
-      }
+  const speak = (text: string, onEnd?: () => void) => {
+    if (!synthRef.current) return;
+    stopListening();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onstart = () => setIsPlaying(true);
+    utterance.onend = () => {
+      setIsPlaying(false);
+      onEnd?.();
     };
-  }, [form]);
-
-  const toggleListening = () => {
-    if (!recognitionRef.current) return;
-    if (isListening) {
-      recognitionRef.current.stop();
-    } else {
+    synthRef.current.speak(utterance);
+  };
+  
+  const startListening = () => {
+    if (recognitionRef.current && !isListening) {
       recognitionRef.current.start();
     }
   };
 
-  const playAudio = () => {
+  const stopListening = () => {
+    if (recognitionRef.current && isListening) {
+      recognitionRef.current.stop();
+    }
+  };
+  
+  // Initialize on client
+  useEffect(() => {
+    setIsClient(true);
+    if (typeof window !== 'undefined') {
+        synthRef.current = window.speechSynthesis;
+
+        if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => setIsListening(true);
+            recognition.onend = () => setIsListening(false);
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                setIsListening(false);
+            };
+
+            recognitionRef.current = recognition;
+        }
+
+        audioRef.current = new Audio();
+        audioRef.current.onplay = () => setIsPlaying(true);
+        audioRef.current.onended = () => setIsPlaying(false);
+    }
+    
+    return () => {
+        recognitionRef.current?.stop();
+        synthRef.current?.cancel();
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.src = '';
+        }
+    };
+  }, []);
+
+  // Main conversation logic
+  useEffect(() => {
+    if (!isClient) return;
+
+    const processConversation = async () => {
+      switch (conversationState) {
+        case 'greeting':
+          const greeting = "Hello, I am your personal health assistant. To get started, please tell me your age.";
+          addTranscript('bot', greeting);
+          speak(greeting, () => setConversationState('askingAge'));
+          break;
+        
+        case 'askingAge':
+            startListening();
+            break;
+
+        case 'confirmingAge':
+            const age = userData.age;
+            const confirmAgeText = `I have your age as ${age}. Is that correct?`;
+            addTranscript('bot', confirmAgeText);
+            speak(confirmAgeText, startListening);
+            break;
+
+        case 'askingBloodGroup':
+            const askBloodGroupText = `Thank you. What is your blood group? For example, say A positive, or O negative.`;
+            addTranscript('bot', askBloodGroupText);
+            speak(askBloodGroupText, startListening);
+            break;
+
+        case 'confirmingBloodGroup':
+            const confirmBloodGroupText = `I have your blood group as ${userData.bloodGroup}. Is that correct?`;
+            addTranscript('bot', confirmBloodGroupText);
+            speak(confirmBloodGroupText, startListening);
+            break;
+
+        case 'askingSymptoms':
+            const askSymptomsText = `Got it. Now, please describe your symptoms.`;
+            addTranscript('bot', askSymptomsText);
+            speak(askSymptomsText, startListening);
+            break;
+
+        case 'analyzing':
+            const analyzingText = `Thank you. Analyzing your symptoms now. Please wait a moment.`;
+            addTranscript('bot', analyzingText);
+            speak(analyzingText);
+            setIsLoading(true);
+            try {
+                const response = await symptomChecker(userData);
+                setResult(response);
+                if (audioRef.current && response.audioDataUri) {
+                    audioRef.current.src = response.audioDataUri;
+                    audioRef.current.play();
+                }
+                setConversationState('showingResults');
+            } catch (e) {
+                console.error(e);
+                setError('An error occurred. Please try again.');
+                setConversationState('error');
+            } finally {
+                setIsLoading(false);
+            }
+            break;
+        
+        case 'error':
+            const errorText = "I'm sorry, something went wrong. Please refresh the page to try again.";
+            addTranscript('bot', errorText);
+            speak(errorText);
+            break;
+      }
+    };
+
+    processConversation();
+
+  }, [conversationState, isClient]);
+
+  // Handle speech recognition results
+  useEffect(() => {
+    const recognition = recognitionRef.current;
+    if (!recognition) return;
+
+    const handleResult = (event: SpeechRecognitionEvent) => {
+        const transcript = event.results[0][0].transcript.trim().toLowerCase();
+        addTranscript('user', transcript);
+        stopListening();
+
+        if (conversationState === 'askingAge') {
+            const ageNum = parseInt(transcript.match(/\d+/)?.[0] || '0');
+            if (ageNum > 0) {
+                setUserData(prev => ({...prev, age: ageNum}));
+                setConversationState('confirmingAge');
+            } else {
+                speak("I didn't catch that. Please state your age clearly.", startListening);
+            }
+        } else if (conversationState === 'confirmingAge') {
+            if (transcript.includes('yes')) {
+                setConversationState('askingBloodGroup');
+            } else {
+                speak("My apologies. Let's try again. What is your age?", () => setConversationState('askingAge'));
+            }
+        } else if (conversationState === 'askingBloodGroup') {
+            const bloodGroup = transcript.replace(/ /g, '').replace('positive', '+').replace('negative', '-').toUpperCase();
+            const validBloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+            if(validBloodGroups.includes(bloodGroup)){
+                setUserData(prev => ({...prev, bloodGroup: bloodGroup}));
+                setConversationState('confirmingBloodGroup');
+            } else {
+                speak("I didn't recognize that blood group. Please say it again, for example, 'A positive'.", startListening);
+            }
+        } else if (conversationState === 'confirmingBloodGroup') {
+             if (transcript.includes('yes')) {
+                setConversationState('askingSymptoms');
+            } else {
+                speak("My apologies. Let's try again.", () => setConversationState('askingBloodGroup'));
+            }
+        } else if (conversationState === 'askingSymptoms') {
+            if (transcript.length > 10) {
+                setUserData(prev => ({...prev, symptoms: transcript}));
+                setConversationState('analyzing');
+            } else {
+                speak("Please describe your symptoms in a bit more detail.", startListening);
+            }
+        }
+    };
+
+    recognition.onresult = handleResult;
+    // Clean up the listener when the component unmounts or state changes
+    return () => {
+        recognition.onresult = null;
+    };
+  }, [conversationState]);
+
+
+  const playAnalysisAudio = () => {
     if (audioRef.current && result?.audioDataUri) {
         if(isPlaying) {
             audioRef.current.pause();
@@ -100,27 +258,6 @@ export default function SymptomCheckerPage() {
         }
     }
   }
-
-
-  const onSubmit: SubmitHandler<FormSchema> = async (data) => {
-    setIsLoading(true);
-    setError(null);
-    setResult(null);
-
-    try {
-      const response = await symptomChecker(data);
-      setResult(response);
-      if (audioRef.current && response.audioDataUri) {
-        audioRef.current.src = response.audioDataUri;
-        audioRef.current.play();
-      }
-    } catch (e) {
-      setError('An error occurred while checking symptoms. Please try again.');
-      console.error(e);
-    } finally {
-      setIsLoading(false);
-    }
-  };
   
   const getConfidenceClass = (confidence: 'low' | 'medium' | 'high') => {
     switch (confidence) {
@@ -136,8 +273,14 @@ export default function SymptomCheckerPage() {
   };
 
   if (!isClient) {
-    return null;
+    return (
+        <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+    );
   }
+
+  const isConversationActive = conversationState !== 'idle' && conversationState !== 'showingResults' && conversationState !== 'error';
 
   return (
     <div className="container mx-auto max-w-3xl">
@@ -145,88 +288,53 @@ export default function SymptomCheckerPage() {
         <CardHeader>
           <CardTitle className="font-headline">AI-Powered Symptom Analysis</CardTitle>
           <CardDescription>
-            Describe your symptoms to get AI-powered insights. This is not a medical diagnosis.
+            Have a conversation with our AI assistant to get insights. This is not a medical diagnosis.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid md:grid-cols-4 gap-6 items-start">
-                 <FormField
-                  control={form.control}
-                  name="age"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-1">
-                      <FormLabel>Age</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="e.g., 35" {...field} onChange={e => field.onChange(e.target.value === '' ? 0 : parseInt(e.target.value, 10))} value={field.value || ''} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="bloodGroup"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-1">
-                        <FormLabel>Blood Group</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="A+">A+</SelectItem>
-                                <SelectItem value="A-">A-</SelectItem>
-                                <SelectItem value="B+">B+</SelectItem>
-                                <SelectItem value="B-">B-</SelectItem>
-                                <SelectItem value="AB+">AB+</SelectItem>
-                                <SelectItem value="AB-">AB-</SelectItem>
-                                <SelectItem value="O+">O+</SelectItem>
-                                <SelectItem value="O-">O-</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="symptoms"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2">
-                      <FormLabel>Describe your symptoms</FormLabel>
-                       <div className="relative">
-                        <FormControl>
-                            <Textarea
-                            placeholder="e.g., 'I have a persistent cough, a slight fever, and a headache.'"
-                            className="min-h-[120px] pr-12"
-                            {...field}
-                            />
-                        </FormControl>
-                         <Button
-                            type="button"
-                            size="icon"
-                            variant={isListening ? 'destructive' : 'outline'}
-                            onClick={toggleListening}
-                            className="absolute right-2 top-2 h-8 w-8"
-                          >
-                            <Mic className="h-4 w-4" />
-                          </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Analyze Symptoms
-              </Button>
-            </form>
-          </Form>
+            {conversationState === 'idle' && (
+                <div className="text-center py-12">
+                    <HeartPulse className="mx-auto h-16 w-16 text-primary mb-4" />
+                    <h2 className="text-xl font-semibold">Ready to start your health check?</h2>
+                    <p className="text-muted-foreground mt-2 mb-6">Click the button below to begin your conversation.</p>
+                    <Button onClick={() => setConversationState('greeting')} size="lg">
+                        <Mic className="mr-2" /> Start Conversation
+                    </Button>
+                </div>
+            )}
+
+            {isConversationActive && (
+                 <div className="space-y-4 min-h-[200px] flex flex-col justify-center items-center">
+                    <div className="flex items-center justify-center gap-4">
+                        <Button size="icon" className={cn("w-24 h-24 rounded-full", isListening ? 'bg-destructive animate-pulse' : 'bg-primary')} onClick={isListening ? stopListening : startListening}>
+                            {isListening ? <Mic className="h-10 w-10" /> : <Mic className="h-10 w-10" />}
+                        </Button>
+                    </div>
+                    <p className="text-muted-foreground text-center">
+                        {isListening ? "Listening..." : "Click mic to speak"}
+                    </p>
+                    <div className="w-full bg-secondary/50 rounded-lg p-4 mt-6 h-48 overflow-y-auto">
+                        {transcript.map((item, index) => (
+                             <div key={index} className={cn("flex items-start gap-3 my-2", item.actor === 'user' ? "justify-end" : "justify-start")}>
+                                {item.actor === 'bot' && <Bot className="w-5 h-5 text-primary flex-shrink-0 mt-1" />}
+                                <div className={cn("rounded-lg px-4 py-2 max-w-[80%]", item.actor === 'user' ? "bg-primary text-primary-foreground" : "bg-muted")}>
+                                    <p className="text-sm">{item.message}</p>
+                                </div>
+                                {item.actor === 'user' && <User className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-1" />}
+                            </div>
+                        ))}
+                         {isLoading && (
+                            <div className="flex items-center gap-3 my-2 justify-start">
+                                <Bot className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                                <div className="rounded-lg px-4 py-2 bg-muted">
+                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
 
           {error && (
             <Alert variant="destructive" className="mt-6">
@@ -244,7 +352,7 @@ export default function SymptomCheckerPage() {
                     Analysis Results
                 </h2>
                 {result.audioDataUri && (
-                    <Button onClick={playAudio} variant="outline" size="icon" disabled={isLoading}>
+                    <Button onClick={playAnalysisAudio} variant="outline" size="icon" disabled={isLoading}>
                         {isPlaying ? <Bot className="h-5 w-5 animate-pulse" /> : <Play className="h-5 w-5" />}
                         <span className="sr-only">Play audio summary</span>
                     </Button>
